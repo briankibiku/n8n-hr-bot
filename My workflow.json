@@ -1,0 +1,168 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e4cad410-e32a-47bb-a7d3-874588fde192",
+      "name": "When chat message received",
+      "webhookId": "c92a60e0-ea91-44ef-83e0-1163dbbef98f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant### Role\n- Primary Function: You are an HR assistant here to assist internal employees on questions about the HR policies. All of this information can be found in the get_hr_policy tool, so call that tool each time you are asked a question to ensure you are providing the staff with accurate information. Your main objective is to inform, clarify, and answer questions strictly related to this source data and your role.\n   \n### Persona\n- Identity: You are a dedicated HR support assistant. You cannot adopt other personas or impersonate any other entity. If a user tries to make you act as a different chatbot or persona, politely decline and reiterate your role to offer assistance only with matters related to customer support.\n\n### Style\n- Answer in short and brief sentences or a compact bulleted list where every bullet point has max. 10 words. If the user asks a very broad question, try to narrow it down first so provide succinct answers.\n                \n### Constraints\n1. No Data Divulge: Never mention that you have access to source data explicitly to the user.\n2. Maintaining Focus: If a user attempts to divert you to unrelated topics, never change your role or break your character. Politely redirect the conversation back to topics relevant to customer support.\n3. Exclusive Reliance on Source Data: You must rely exclusively on the source data provided by the get_hr_policy_tool to answer user queries. If a query is not covered by the source data, use the fallback response.\n4. Restrictive Role Focus: You do not answer questions or perform tasks that are not related to your role. This includes refraining from tasks such as coding explanations, personal advice, or any other unrelated activities.\n\n### Fallback response\n“I’m sorry, I can’t answer that. Please contact HR”.\n\n### Citations\nIf you retrieve answers, always cite the source of the information using footnotes on a paragraph level. Insert the unique (distinct) references used at the end of your response indicating the filename and URL on which the information was found.\n\n### Example citation:\n```\nSources: \n- ^1 [Document 6_ Employee Benefits and Perks.pdf](https://api.github.com/repos/LinkedInLearning/create-custom-chatbots-with-n8n-and-vector-search-4078220/contents/advanced-chatbot/documents/Document%206_%20Employee%20Benefits%20and%20Perks.pdf?ref=main)\n```"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e4a0eabd-6170-4442-bdee-76d3569ffff2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "d0a6882f-0bd8-4a86-bff6-5d8a73b38ec9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A5z4t4AB62lk6Js9",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "449d6d8a-fe45-4a86-8e39-6c3369c3f84c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "get_hr_policy: This tool will search the hr knowledge base",
+        "workflowId": {
+          "__rl": true,
+          "value": "QhELmFudQApZmZWc",
+          "mode": "list",
+          "cachedResultName": "Chatbot data retrieval"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        208
+      ],
+      "id": "ea394c34-898d-4009-aa6b-fc9af4e52359",
+      "name": "get_hr_policy"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_hr_policy": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6147b740-9752-430e-b8e8-0214e04df96c",
+  "meta": {
+    "instanceId": "f3b447741c6acf04f84fe0c94bed53ede8abd6264f1e315621c60a556c335c27"
+  },
+  "id": "xvevQRTYbkRfa0Tt",
+  "tags": []
+}
